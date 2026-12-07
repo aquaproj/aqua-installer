@@ -172,11 +172,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      # v2.65.2 is the oldest aqua updating itself
       - uses: ./
         with:
-          aqua_version: v2.66.0
+          aqua_version: v2.65.2
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.66.0"
+      - run: test "$(aqua -v)" = "aqua version 2.65.2"
 
       # Make curl fail so that the step fails if the bootstrap aqua is downloaded.
       # curl reads the config file in $CURL_HOME and connects to the unreachable proxy.
@@ -200,11 +201,26 @@ jobs:
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
 
       # Installing aqua is skipped because the version is same
+      # Replace the installed aqua with a wrapper recording its arguments
+      - run: |
+          bin=${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin/aqua
+          real=$(readlink -f "$bin")
+          rm "$bin"
+          printf '#!/bin/sh\necho "$*" >> "%s"\nexec "%s" "$@"\n' "$RUNNER_TEMP/aqua-calls" "$real" > "$bin"
+          chmod a+x "$bin"
       - uses: ./
         with:
           aqua_version: v2.66.1
           skip_install_aqua: same_version
           enable_aqua_install: "false"
+      - run: |
+          cat "$RUNNER_TEMP/aqua-calls"
+          # The wrapper was used
+          grep -qx -- -v "$RUNNER_TEMP/aqua-calls"
+          if grep -q update-aqua "$RUNNER_TEMP/aqua-calls"; then
+            echo "::error ::update-aqua must not be run" >&2
+            exit 1
+          fi
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
 
       # "true" skips installing aqua regardless of the version
@@ -225,17 +241,33 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      # v2.65.1 doesn't verify aqua v2.65.0 or later, so it must not update itself
       - uses: ./
         with:
-          aqua_version: v2.60.0
+          aqua_version: v2.65.1
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.60.0"
+      - run: test "$(aqua -v)" = "aqua version 2.65.1"
+      # Replace the installed aqua with a wrapper recording its arguments
+      - run: |
+          bin=${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin/aqua
+          real=$(readlink -f "$bin")
+          rm "$bin"
+          printf '#!/bin/sh\necho "$*" >> "%s"\nexec "%s" "$@"\n' "$RUNNER_TEMP/aqua-calls" "$real" > "$bin"
+          chmod a+x "$bin"
       # aqua older than v2.65.2 doesn't update itself, and aqua is installed with the bootstrap aqua
       - uses: ./
         with:
           aqua_version: v2.66.1
           skip_install_aqua: same_version
           enable_aqua_install: "false"
+      - run: |
+          cat "$RUNNER_TEMP/aqua-calls"
+          # The wrapper was used
+          grep -qx -- -v "$RUNNER_TEMP/aqua-calls"
+          if grep -q update-aqua "$RUNNER_TEMP/aqua-calls"; then
+            echo "::error ::update-aqua must not be run" >&2
+            exit 1
+          fi
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
 
   test-action-skip-same-version-windows:
