@@ -178,18 +178,18 @@ jobs:
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.0"
 
-      # Make curl and wget fail so that the step fails if the bootstrap aqua is downloaded.
+      # Make curl fail so that the step fails if the bootstrap aqua is downloaded.
+      # curl reads the config file in $CURL_HOME and connects to the unreachable proxy.
+      # This doesn't affect aqua, which doesn't use curl.
+      # Replacing curl in PATH doesn't work on Windows, because Git Bash puts its own curl before PATH.
       - run: |
-          dir=$RUNNER_TEMP/fail-download
+          dir=$RUNNER_TEMP/curl-home
           mkdir -p "$dir"
-          for cmd in curl wget; do
-            printf '#!/bin/sh\nexit 1\n' > "$dir/$cmd"
-            chmod a+x "$dir/$cmd"
-          done
-          echo "$dir" >> "$GITHUB_PATH"
+          printf 'proxy = "http://127.0.0.1:9"\n' > "$dir/.curlrc"
+          cp "$dir/.curlrc" "$dir/_curlrc"
+          echo "CURL_HOME=$dir" >> "$GITHUB_ENV"
       - run: |
-          if curl --version; then exit 1; fi
-          if wget --version; then exit 1; fi
+          if curl -sS --max-time 10 -o /dev/null https://github.com; then exit 1; fi
 
       # The installed aqua updates itself
       - uses: ./
@@ -254,18 +254,18 @@ jobs:
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.0"
 
-      # Make curl and wget fail so that the step fails if the bootstrap aqua is downloaded.
+      # Make curl fail so that the step fails if the bootstrap aqua is downloaded.
+      # curl reads the config file in $CURL_HOME and connects to the unreachable proxy.
+      # This doesn't affect aqua, which doesn't use curl.
+      # Replacing curl in PATH doesn't work on Windows, because Git Bash puts its own curl before PATH.
       - run: |
-          dir=$RUNNER_TEMP/fail-download
+          dir=$RUNNER_TEMP/curl-home
           mkdir -p "$dir"
-          for cmd in curl wget; do
-            printf '#!/bin/sh\nexit 1\n' > "$dir/$cmd"
-            chmod a+x "$dir/$cmd"
-          done
-          cygpath -w "$dir" >> "$GITHUB_PATH"
+          printf 'proxy = "http://127.0.0.1:9"\n' > "$dir/.curlrc"
+          cp "$dir/.curlrc" "$dir/_curlrc"
+          echo "CURL_HOME=$dir" >> "$GITHUB_ENV"
       - run: |
-          if curl --version; then exit 1; fi
-          if wget --version; then exit 1; fi
+          if curl -sS --max-time 10 -o /dev/null https://github.com; then exit 1; fi
 
       # The installed aqua replaces the running aqua.exe
       - uses: ./
