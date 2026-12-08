@@ -36,7 +36,14 @@ inputs:
   skip_install_aqua:
     required: false
     default: "false"
-    description: If this true and aqua is already installed, installing aqua is skipped.
+    description: |
+      Whether installing aqua is skipped when aqua is already installed.
+      "true": If aqua is already installed, installing aqua is skipped regardless of its version.
+      "same_version": If the installed aqua's version is same as aqua_version, installing aqua is skipped.
+      Otherwise, if the installed aqua is v2.65.2 or later, it updates itself to aqua_version with "aqua update-aqua".
+      If that fails, or the installed aqua is older, aqua is installed as usual.
+      aqua-installer v4.1.2 or older doesn't support "same_version" and always installs aqua.
+      Other values: aqua is always installed.
 
   working_directory:
     required: false
@@ -72,6 +79,28 @@ runs:
         if [ "${SKIP_INSTALL_AQUA:-}" = true ] && command -v aqua >/dev/null; then
           echo "[INFO] Installing aqua is skipped" >&2
           exit 0
+        fi
+        if [ "${SKIP_INSTALL_AQUA:-}" = same_version ] && command -v aqua >/dev/null; then
+          target=${AQUA_VERSION#v}
+          installed=$(aqua -v 2>/dev/null | awk '{print $3}') || installed=""
+          installed=${installed#v}
+          if [ -n "$installed" ] && [ "$installed" = "$target" ]; then
+            echo "[INFO] aqua $installed is already installed. Installing aqua is skipped" >&2
+            exit 0
+          fi
+          # aqua v2.65.2 is the oldest version that verifies aqua as strictly as the bootstrap aqua of aqua-installer (v2.66.1).
+          # Older aqua skips signature verification of some versions (v2.65.1 verifies nothing for v2.65.0 or later),
+          # so they are updated through the bootstrap aqua.
+          # Revisit this when the bootstrap aqua is updated and aqua's own verification gets stricter.
+          if [[ $installed =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            if (( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]} >= 2065002 )); then
+              echo "[INFO] Updating aqua $installed to $target with the installed aqua" >&2
+              if aqua update-aqua "$AQUA_VERSION" && hash -r && [ "$(aqua -v 2>/dev/null | awk '{print $3}')" = "$target" ]; then
+                exit 0
+              fi
+              echo "[WARN] Failed to update aqua with the installed aqua. Installing aqua with aqua-installer" >&2
+            fi
+          fi
         fi
         "${GITHUB_ACTION_PATH}/aqua-installer" -v "$AQUA_VERSION"
       working-directory: ${{ inputs.working_directory }}
