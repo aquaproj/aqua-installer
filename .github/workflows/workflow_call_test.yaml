@@ -175,7 +175,7 @@ jobs:
       # v2.65.2 is the oldest aqua updating itself
       - uses: ./
         with:
-          aqua_version: v2.65.2
+          aqua_version: v2.66.1
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.65.2"
 
@@ -226,7 +226,7 @@ jobs:
       # "true" skips installing aqua regardless of the version
       - uses: ./
         with:
-          aqua_version: v2.66.0
+          aqua_version: v2.66.1
           skip_install_aqua: "true"
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
@@ -244,7 +244,7 @@ jobs:
       # v2.65.1 doesn't verify aqua v2.65.0 or later, so it must not update itself
       - uses: ./
         with:
-          aqua_version: v2.65.1
+          aqua_version: v2.66.1
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.65.1"
       # Replace the installed aqua with a wrapper recording its arguments
@@ -282,7 +282,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.0
+          aqua_version: v2.66.1
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.0"
 
