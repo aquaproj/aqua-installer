@@ -97,7 +97,13 @@ else
 fi
 
 if [ "$OS" = windows ]; then
-	unzip "$filename" >/dev/null
+	# GitHub's Windows runners stopped shipping unzip in December 2026, so fall back to
+	# PowerShell, which every Windows has.
+	if command -v unzip >/dev/null 2>&1; then
+		unzip "$filename" >/dev/null
+	else
+		powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '$filename' -DestinationPath . -Force" >/dev/null
+	fi
 else
 	tar xvzf "$filename" >/dev/null
 fi
