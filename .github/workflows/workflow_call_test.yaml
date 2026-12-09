@@ -142,6 +142,32 @@ jobs:
         env:
           AQUA_GITHUB_TOKEN: ${{ github.token }}
 
+  test-action-windows-without-unzip:
+    timeout-minutes: 20
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Some runner images ship unzip and some don't; take it away so that the
+      # PowerShell fallback is what extracts aqua.
+      - run: |
+          if p=$(command -v unzip); then
+            rm -f "$p"
+          fi
+          if command -v unzip; then
+            echo "::error::unzip is still found" >&2
+            exit 1
+          fi
+        shell: bash
+      - uses: ./
+        with:
+          aqua_version: v2.66.1
+      - run: aqua -v
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   test-action-windows-working_dir:
     timeout-minutes: 20
     runs-on: windows-latest
