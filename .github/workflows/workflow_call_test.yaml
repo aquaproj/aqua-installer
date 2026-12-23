@@ -6,7 +6,7 @@ jobs:
   test-workflow:
     uses: suzuki-shunsuke/test-workflow/.github/workflows/test.yaml@0b89b9b4314282810bc944364380568708208eaa # v0.0.2
     with:
-      aqua_version: v2.66.1
+      aqua_version: v2.66.7
     permissions:
       contents: read
       pull-requests: read
@@ -48,7 +48,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           working_directory: tests
       - run: command -v aqua
       - run: aqua -v
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           packages: |
             # comment 1
 
@@ -93,7 +93,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           working_directory: tests
       - run: command -v aqua
       - run: aqua -v
@@ -110,7 +110,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           working_directory: tests
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -129,7 +129,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
       - run: command -v aqua
         shell: bash
       - run: aqua -v
@@ -162,7 +162,7 @@ jobs:
         shell: bash
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
       - run: aqua -v
         shell: bash
         env:
@@ -177,7 +177,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           working_directory: tests
 
       - run: command -v aqua
@@ -201,7 +201,7 @@ jobs:
       # v2.65.2 is the oldest aqua updating itself
       - uses: ./
         with:
-          aqua_version: v2.65.2
+          aqua_version: v2.66.7
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.65.2"
 
@@ -221,7 +221,7 @@ jobs:
       # The installed aqua updates itself
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
@@ -236,7 +236,7 @@ jobs:
           chmod a+x "$bin"
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: |
@@ -252,7 +252,7 @@ jobs:
       # "true" skips installing aqua regardless of the version
       - uses: ./
         with:
-          aqua_version: v2.66.0
+          aqua_version: v2.66.7
           skip_install_aqua: "true"
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
@@ -270,7 +270,7 @@ jobs:
       # v2.65.1 doesn't verify aqua v2.65.0 or later, so it must not update itself
       - uses: ./
         with:
-          aqua_version: v2.65.1
+          aqua_version: v2.66.7
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.65.1"
       # Replace the installed aqua with a wrapper recording its arguments
@@ -283,7 +283,7 @@ jobs:
       # aqua older than v2.65.2 doesn't update itself, and aqua is installed with the bootstrap aqua
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: |
@@ -308,7 +308,7 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.0
+          aqua_version: v2.66.7
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.0"
 
@@ -328,7 +328,7 @@ jobs:
       # The installed aqua replaces the running aqua.exe
       - uses: ./
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.66.7
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: test "$(aqua -v)" = "aqua version 2.66.1"
