@@ -9,6 +9,17 @@
     {
       customType: 'regex',
       managerFilePatterns: [
+        '/^\\.github/workflows/workflow_call_test\\.yaml$/',
+      ],
+      depNameTemplate: 'aquaproj/aqua',
+      datasourceTemplate: 'github-releases',
+      matchStrings: [
+        ' NEW_AQUA_VERSION: (?<currentValue>v\\S+)',
+      ],
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: [
         '/README.md/',
       ],
       depNameTemplate: 'aquaproj/aqua-installer',

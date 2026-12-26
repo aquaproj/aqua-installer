@@ -2,6 +2,9 @@
 name: test (workflow_call)
 on: workflow_call
 permissions: {}
+env:
+  # The version that tests update aqua to. Renovate updates this (see renovate.json5)
+  NEW_AQUA_VERSION: v2.66.7
 jobs:
   test-workflow:
     uses: suzuki-shunsuke/test-workflow/.github/workflows/test.yaml@0b89b9b4314282810bc944364380568708208eaa # v0.0.2
@@ -190,6 +193,9 @@ jobs:
 
   test-action-skip-same-version-linux:
     timeout-minutes: 20
+    env:
+      # Renovate must not update this, so it isn't written in aqua_version directly
+      OLD_AQUA_VERSION: v2.65.2
     runs-on: ubuntu-26.04
     defaults:
       run:
@@ -201,9 +207,9 @@ jobs:
       # v2.65.2 is the oldest aqua updating itself
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.OLD_AQUA_VERSION }}
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.65.2"
+      - run: test "$(aqua -v)" = "aqua version ${OLD_AQUA_VERSION#v}"
 
       # Make curl fail so that the step fails if the bootstrap aqua is downloaded.
       # curl reads the config file in $CURL_HOME and connects to the unreachable proxy.
@@ -221,10 +227,10 @@ jobs:
       # The installed aqua updates itself
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.NEW_AQUA_VERSION }}
           skip_install_aqua: same_version
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.66.1"
+      - run: test "$(aqua -v)" = "aqua version ${NEW_AQUA_VERSION#v}"
 
       # Installing aqua is skipped because the version is same
       # Replace the installed aqua with a wrapper recording its arguments
@@ -236,7 +242,7 @@ jobs:
           chmod a+x "$bin"
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.NEW_AQUA_VERSION }}
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: |
@@ -247,18 +253,21 @@ jobs:
             echo "::error ::update-aqua must not be run" >&2
             exit 1
           fi
-      - run: test "$(aqua -v)" = "aqua version 2.66.1"
+      - run: test "$(aqua -v)" = "aqua version ${NEW_AQUA_VERSION#v}"
 
       # "true" skips installing aqua regardless of the version
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.OLD_AQUA_VERSION }}
           skip_install_aqua: "true"
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.66.1"
+      - run: test "$(aqua -v)" = "aqua version ${NEW_AQUA_VERSION#v}"
 
   test-action-skip-same-version-old-aqua:
     timeout-minutes: 20
+    env:
+      # Renovate must not update this, so it isn't written in aqua_version directly
+      OLD_AQUA_VERSION: v2.65.1
     runs-on: ubuntu-26.04
     defaults:
       run:
@@ -270,9 +279,9 @@ jobs:
       # v2.65.1 doesn't verify aqua v2.65.0 or later, so it must not update itself
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.OLD_AQUA_VERSION }}
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.65.1"
+      - run: test "$(aqua -v)" = "aqua version ${OLD_AQUA_VERSION#v}"
       # Replace the installed aqua with a wrapper recording its arguments
       - run: |
           bin=${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin/aqua
@@ -283,7 +292,7 @@ jobs:
       # aqua older than v2.65.2 doesn't update itself, and aqua is installed with the bootstrap aqua
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.NEW_AQUA_VERSION }}
           skip_install_aqua: same_version
           enable_aqua_install: "false"
       - run: |
@@ -294,10 +303,13 @@ jobs:
             echo "::error ::update-aqua must not be run" >&2
             exit 1
           fi
-      - run: test "$(aqua -v)" = "aqua version 2.66.1"
+      - run: test "$(aqua -v)" = "aqua version ${NEW_AQUA_VERSION#v}"
 
   test-action-skip-same-version-windows:
     timeout-minutes: 20
+    env:
+      # Renovate must not update this, so it isn't written in aqua_version directly
+      OLD_AQUA_VERSION: v2.66.0
     runs-on: windows-latest
     defaults:
       run:
@@ -308,9 +320,9 @@ jobs:
           persist-credentials: false
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.OLD_AQUA_VERSION }}
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.66.0"
+      - run: test "$(aqua -v)" = "aqua version ${OLD_AQUA_VERSION#v}"
 
       # Make curl fail so that the step fails if the bootstrap aqua is downloaded.
       # curl reads the config file in $CURL_HOME and connects to the unreachable proxy.
@@ -328,7 +340,7 @@ jobs:
       # The installed aqua replaces the running aqua.exe
       - uses: ./
         with:
-          aqua_version: v2.66.7
+          aqua_version: ${{ env.NEW_AQUA_VERSION }}
           skip_install_aqua: same_version
           enable_aqua_install: "false"
-      - run: test "$(aqua -v)" = "aqua version 2.66.1"
+      - run: test "$(aqua -v)" = "aqua version ${NEW_AQUA_VERSION#v}"
