@@ -9,7 +9,6 @@ workflows:
     '.github/workflows/autofix.yaml':
         - 'actions/checkout@v7.0.1'
         - 'autofix-ci/action@v1.3.4'
-    '.github/workflows/check-commit-signing.yaml': []
     '.github/workflows/test.yaml': []
     '.github/workflows/workflow_call_test.yaml':
         - 'actions/checkout@v7.0.1'
